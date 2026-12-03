@@ -21,17 +21,27 @@ spring:
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    # 히카리는 JDBC - 하이버네이트(프레임 워크 중 하나) - Mybatis 중에 하이버네이트에 주는 속성값.
+    # JDBC는 connection pool을 이용해서 연결을 유지할 수 있게 idle 상태의 커넥션 객체를 일정 시간 유지를 함.
     hikari:
+      # 커넥션의 최대 갯수
       maximum-pool-size: 10
+      # ms 단위. 밑에 값은 30초
       connection-timeout: 30000
 
   # 스키마(db/schema)와 샘플 데이터(db/dummy)는 직접 실행 (SQL 자동 실행 사용 안 함)
+  # 하이버네이트가 스키마를 자동으로 실행을 하는 것을 막는 것임. 자칫 잘못하면 DB가 초기화 되는 경우도 발생할 수 있음.
+  # 개발 단계에서는 편할 수도 있지만, 운영 및 유지 보수에서는 자동으로 실행될 경우 리스크가 있음.
   sql:
     init:
       mode: never
 
 # MyBatis
 mybatis:
+  # classpath:mappers/** -> 맵퍼 안에 있는 어떠한 디렉토리라도 관계가 없는데 / *.xml -> xml 파일을 mapper로 쓰겠다는 의미임.
+  # 디렉토리 딥스는 최대 5까지로 제한을 두는 것이 현업의 관례라고 함 / 이 이상가면 더 헷갈림!
   mapper-locations: classpath:mappers/**/*.xml
   configuration:
     map-underscore-to-camel-case: true
+
+# Mybatis를 사용하기 위해서는 DB 설정과 Mybatis 설정을 야물 파일에서 확인을 해야함.
