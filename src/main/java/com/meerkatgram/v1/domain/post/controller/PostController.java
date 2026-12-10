@@ -1,6 +1,7 @@
 package com.meerkatgram.v1.domain.post.controller;
 
 import com.meerkatgram.v1.domain.post.request.PostIndexRequestDTO;
+import com.meerkatgram.v1.domain.post.response.PostDetailResponseDTO;
 import com.meerkatgram.v1.domain.post.response.PostPaginationResponseDTO;
 import com.meerkatgram.v1.domain.post.service.PostService;
 import com.meerkatgram.v1.global.response.GlobalResponseDTO;
@@ -32,10 +33,12 @@ public class PostController {
     // 게시글 상세 페이지
     // 〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓
     @GetMapping("/{id}")
-    public String show(
+    public ResponseEntity<GlobalResponseDTO<PostDetailResponseDTO>> show(
         @Min(value=1) @PathVariable Long id //이때 파라미-id-의 명칭은 반드시 세그먼트-{id}-의 명칭과 동일한 것으로 지정을 해야함.
     ){
-        return String.format("게시글 상세 : %d", id);
+        PostDetailResponseDTO result = postService.getDetail(id);
+        return ResponseEntity
+            .ok(GlobalResponseDTO.success(result));
     }
 
 }
