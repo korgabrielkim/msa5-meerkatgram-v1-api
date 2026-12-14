@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PostController {
     private final PostService postService; // @RequiredArgsConstructor → PostService를 연결하고 초기화를 해주는 것임(인스턴스는 빈이 자동으로 함)
 
+    // @PreAuthorize("isAuthenticated()") // 인증(로그인)된 사람만 접근가능
     @GetMapping()
     public ResponseEntity<GlobalResponseDTO<PostPaginationResponseDTO>> index(@Valid PostIndexRequestDTO postIndexRequestDTO){
         PostPaginationResponseDTO result = postService.getPagination(postIndexRequestDTO);
