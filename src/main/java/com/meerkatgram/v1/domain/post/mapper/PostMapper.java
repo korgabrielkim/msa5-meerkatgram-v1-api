@@ -12,7 +12,7 @@ import java.util.Optional;
 // 맵퍼라고 시스템에 알려 주기 위한 어노테이션.
 @Mapper
 public interface PostMapper {
-    // Mapper에는 추상 메소드만 말들어 주면됨.
+    // Mapper에는 추상 메소드만 만들어 주면됨.
 
     // for 삭제되지 않는 게시글 목록 조회
     // 제너릭으로 <Post 엔티티가 들어간 것임> @Param 어노테이션 다음에 동적으로 바뀌는 파라미터를 넣어 준다고 보면 됨.
