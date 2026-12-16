@@ -1,9 +1,14 @@
 package com.meerkatgram.v1.domain.post.service;
 
 import com.meerkatgram.v1.domain.post.entity.Post;
+import com.meerkatgram.v1.domain.post.entity.PostWithAuthor;
+import com.meerkatgram.v1.domain.post.mapper.LikeMapper;
 import com.meerkatgram.v1.domain.post.mapper.PostMapper;
 import com.meerkatgram.v1.domain.post.request.PostIndexRequestDTO;
+import com.meerkatgram.v1.domain.post.response.PostDetailResponseDTO;
 import com.meerkatgram.v1.domain.post.response.PostPaginationResponseDTO;
+import com.meerkatgram.v1.global.error.constant.CustomErrorCode;
+import com.meerkatgram.v1.global.error.custom.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +19,7 @@ import java.util.List;
 public class PostService {
 
     private final PostMapper postMapper;
+    private final LikeMapper likeMapper;
 
     // @RequiredArgsConstructor을 사용하지 않을 때의 방법
     // public PostService (PostMapper postMapper){
@@ -49,6 +55,26 @@ public class PostService {
 
         // return PostPaginationResponseDTO.from(pagination.subList(0,pagination.size() < limit ? pagination.size() : limit), page, hasNext);
         // return PostPaginationResponseDTO.from(pagination.subList(0, Math.min(pagination.size(), limit)), page, hasNext);
+
+    }
+// 〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓
+//     상세페이지 정보 가지고 오기
+// 〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓
+    public PostDetailResponseDTO getDetail(Long id) {
+    // 〓〓〓〓〓〓〓〓〓〓 게시글 조회 〓〓〓〓〓〓〓〓〓〓
+        // Optional<T> : 값이 있을 수도 있고 없을 수도 있는 상태를 명시적으로 표현하기 위한 클래스.
+        // Optional<T>.orElseThrow() : 결과가 Null일 경우 실행할 처리를 작성하는 메소드. 결과가 Null이 아닐 경우는 Optional을 벗기고 <T>의 결과를 반환함.
+        PostWithAuthor post = postMapper.findWithAuthorById(id)
+            .orElseThrow(()-> new BusinessException(CustomErrorCode.NOT_FOUND_RESOURCE_ERROR,"이미 삭제된 게시글"));
+    // 〓〓〓〓〓〓〓〓〓〓 게시글 좋아요 갯수 조회 〓〓〓〓〓〓〓〓〓〓
+        long likeCount = likeMapper.countByPostId(id);
+
+    // TODO: 로그인한 유저가 해당 게시글을 좋아요 여부 획득 처리 구현 필요.
+    boolean liked = false;
+
+    // TODO: 코멘트 기능 추후에 시간 여유 있으면 추가할 것.
+
+    return PostDetailResponseDTO.from(post, likeCount, liked);
 
     }
 }
