@@ -21,4 +21,10 @@ public class User {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime deletedAt;
+
+//  리프레쉬 토큰의 값만 변경하는 메소드를 만들 것임.
+    // 새로 발급한 리프레시 토큰으로 교체.
+    public void changeRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
+    }
 }

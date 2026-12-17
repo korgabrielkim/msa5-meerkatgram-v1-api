@@ -1,0 +1,48 @@
+package com.meerkatgram.v1.global.cookie;
+
+import com.meerkatgram.v1.global.cookie.config.CookieProperties;
+import com.meerkatgram.v1.global.security.jwt.config.JwtProperties;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+// 범용 쿠키 프라이빗 설정
+@Component
+@RequiredArgsConstructor
+public class CookieManager {
+    private final CookieProperties cookieProperties;
+    private final JwtProperties jwtProperties;
+
+    /**
+     * 리프레시 토큰 쿠키에 저장
+     * @param refreshToken 저장할 리프레시 토큰
+     */
+    public void setRefreshTokenCookie(HttpServletResponse response, String refreshToken) {
+        this.addCookie(
+            response
+            , cookieProperties.refreshTokenName()
+            , refreshToken
+            , jwtProperties.refreshTokenExpiry() / 1000 // 현재 미어캣그램의 리프레쉬토큰 유효 기간이 14일이기에 cookie의 기간도 14일로 설정. why? 쿠키의 유지기간은 반드시 필요한 기간 만큼만 유지
+            , "/api/auth/reissue-token"
+            );
+    }
+
+    /**
+     * 쿠키를 설정하고 Response에 추가
+     * @param name 쿠키명
+     * @param value 쿠키값
+     * @param maxAge 쿠키 유효 시간(초 단위)
+     * @param path 쿠키 전송 허가 path
+     */
+
+    private void addCookie(HttpServletResponse response, String name, String value, int maxAge, String path) {
+        Cookie cookie = new Cookie(name, value); // 해당 이름과 값으로 쿠키 인스턴스 생성
+        cookie.setPath(path); // 쿠키를 설정한 path에서만 보내도록 하는 설정
+        cookie.setSecure(cookieProperties.secure()); // 시큐어 설정
+        cookie.setHttpOnly(true); // HTTP Only 설정() -> 공격을 방어하기 위해서 반드시 true로 고정시켜 두고 사용하는게 일반적.
+        cookie.setMaxAge(maxAge); // 쿠키 유효 시간 설정(초단위)
+
+        response.addCookie(cookie);
+    }
+}
