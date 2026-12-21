@@ -3,9 +3,13 @@ package com.meerkatgram.v1.global.cookie;
 import com.meerkatgram.v1.global.cookie.config.CookieProperties;
 import com.meerkatgram.v1.global.security.jwt.config.JwtProperties;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.Arrays;
+import java.util.Optional;
 
 // 범용 쿠키 프라이빗 설정
 @Component
@@ -26,6 +30,24 @@ public class CookieManager {
             , jwtProperties.refreshTokenExpiry() / 1000 // 현재 미어캣그램의 리프레쉬토큰 유효 기간이 14일이기에 cookie의 기간도 14일로 설정. why? 쿠키의 유지기간은 반드시 필요한 기간 만큼만 유지
             , "/api/auth/reissue-token"
             );
+    }
+
+    /**
+     * Request Header에서 리프레시 토큰 쿠키의 값을 추출
+     * @param request
+     * @return 쿠키 값(없으면 Optional.empty)
+     */
+    public Optional<String> getRefreshToken(HttpServletRequest request) {
+        // 쿠키 존재 여부 체크
+        if(request.getCookies() == null){
+            return Optional.empty();
+        }
+        // 리프래시 토큰 추출과 동시에 리턴
+        return Arrays.stream(request.getCookies()) // `Cookie[]`을 Stream으로 변경
+            // 필터처리는 Cookie[] 스트림에서 쿠키명이 `리프래시토큰 쿠키명`과 일치한 cookie 객체를 찾는 처리임.
+            .filter(cookie -> cookie.getName().equals(cookieProperties.refreshTokenName()))
+            .findFirst()
+            .map(Cookie::getValue); // 쿠키 값만 추출
     }
 
     /**
