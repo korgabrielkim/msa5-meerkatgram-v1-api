@@ -20,6 +20,10 @@ public record GlobalResponseDTO<T>(
             payload
         );
     }
+
+    public static GlobalResponseDTO<Void> success(){
+        return success(null);
+    }
 //     Error용 정적 팩토리 메서드
     public static GlobalResponseDTO<Void> error(CustomErrorCode customErrorCode){
         return new GlobalResponseDTO<>(
