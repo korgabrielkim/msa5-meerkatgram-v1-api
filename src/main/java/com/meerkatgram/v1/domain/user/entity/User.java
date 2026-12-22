@@ -22,9 +22,31 @@ public class User {
     private LocalDateTime updatedAt;
     private LocalDateTime deletedAt;
 
+    // 신규 회원 생성
+    public static User create(
+        String email
+        , String encodePassword
+        , String nickname
+        , String profile
+        , ProviderPolicy provider
+        , RolePolicy role
+    ) {
+        User user = new User();
+        user.email = email;
+        user.password = encodePassword;
+        user.nickname = nickname;
+        user.profile = profile;
+        user.provider = provider;
+        user.role = role;
+
+        return user;
+    }
+
 //  리프레쉬 토큰의 값만 변경하는 메소드를 만들 것임.
     // 새로 발급한 리프레시 토큰으로 교체.
     public void changeRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
     }
+
+
 }
