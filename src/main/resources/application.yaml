@@ -43,6 +43,7 @@ mybatis:
   mapper-locations: classpath:mappers/**/*.xml
   configuration:
     map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 # Mybatis를 사용하기 위해서는 DB 설정과 Mybatis 설정을 야물 파일에서 확인을 해야함.
 
