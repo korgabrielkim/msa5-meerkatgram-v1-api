@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace는 내가 만들 xml 파일이 자바의 어떤 mapper 인터페이스와 연결이 되는지 지정해주는 기능 -->
+<mapper namespace="com.meerkatgram.v1.domain.post.mapper.PostMapper">
+
+    <!-- id 값은 향후 해당 resultMap 과정을 식별할 수 있는 고유한 네임을 지정해주는 것임. -->
+    <!-- type은 xml에서 가져온 데이터베이스의 컬럼들과 자바의 엔티티와 맵핑해주는 역할임. -->
+    <resultMap
+            id="postResultMap"
+            type="com.meerkatgram.v1.domain.post.entity.Post"
+            autoMapping="true" >
+            <!-- application.yaml의 mybatis 부분에 map-underscore-to-camel-case: true를 확성화 해줘야함.  -->
+
+            <id property="id" column="id" />
+    </resultMap>
+
+    <!-- 〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓 -->
+    <!--
+    조인 결과 맵핑 : Post 컬럼은 자동 맵핑 / Author 컬럼은 'author_'접두사를 이용해서 맵핑
+    -->
+    <!-- 〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓 -->
+
+    <resultMap
+            id="postWithAuthorResultMap"
+            type="com.meerkatgram.v1.domain.post.entity.PostWithAuthor"
+            autoMapping="true"
+    >
+        <!-- PostWithauthor에 있는 author 같은 경우에는 객체 타입이기에 association을 사용해야함.
+             여기서 프로퍼티는 PostWithauthor에서 사용한 필드명으로 해야함.
+             그리고 javatype은 원본 author 필더의 타입을 불러와야함.-->
+        <id property="id" column="id" />
+        <association
+                property="author"
+                javaType="com.meerkatgram.v1.domain.post.entity.Author"
+        >
+            <id property="id" column="author_id" />
+            <result property="nickname" column="author_nickname" />
+            <result property="profile" column="author_profile" />
+        </association>
+    </resultMap>
+
+    <!-- select 태그의 id는 내가 인터페이스에서 정한 추상메소드와 동일한 것으로 입력해야함.  -->
+    <select id="pagination" resultMap="postResultMap">
+        SELECT
+            id
+            , image
+        FROM posts
+        WHERE deleted_at IS NULL
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{offset}, #{limit}
+        </select>
+    <!-- 〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓 -->
+    <!-- 상세 정보 조회 -->
+    <!-- 〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓〓 -->
+    <select id="findWithAuthorById" resultMap="postWithAuthorResultMap">
+        SELECT
+            posts.id
+             , posts.user_id
+             , posts.content
+             , posts.image
+             , posts.created_at
+             , posts.updated_at
+             , posts.deleted_at
+             , users.id AS author_id
+             , users.nickname AS author_nickname
+             , users.`profile`	AS author_profile
+        FROM posts
+                 JOIN users
+                      ON posts.user_id = users.id
+        WHERE
+            posts.id = #{id}
+          AND posts.deleted_at IS NULL
+    </select>
+</mapper>
