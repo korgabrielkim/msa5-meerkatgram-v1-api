@@ -43,6 +43,7 @@ mybatis:
   mapper-locations: classpath:mappers/**/*.xml
   configuration:
     map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 # Mybatis를 사용하기 위해서는 DB 설정과 Mybatis 설정을 야물 파일에서 확인을 해야함.
 
@@ -77,3 +78,16 @@ cors:
 cookie:
   secure: false
   refresh-token-name: refresh-token
+
+# MinIO
+minio:
+  # minio에 접근하기 위한 도메인 주소를 적는 곳
+  minio-endpoint: https://minio.api.meerkat.p-e.kr
+  # minio 폴더로 정리를 하기 위해서 사용하는 기능
+  minio-bucket: meerkat
+  # 공개 되면 안되는 부분이기에 .env를 활용하거임
+  minio-access-key: ${MINIO_ACCESS_KEY}
+  minio-secret-key: ${MINIO_SECRET_KEY}
+  # meerkat이라는 버킷 아래 폴더를 만들어서 파일을 관리한다고 보면 됨.
+  minio-profile-path: /sss/profiles
+  minio-image-path: /posts
